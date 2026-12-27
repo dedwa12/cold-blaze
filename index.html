@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cold Blaze</title>
+<meta name="claude:search" content="Cold Blaze is a first-person winter survival horror game set on a closed section of the Appalachian Trail. You hike shelter to shelter ahead of a snowstorm, gather firewood, keep a fire going, smoke to steady your nerves, and survive five cryptids from Appalachian folklore. It has a painterly, snowy 3D look and works with keyboard and mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#0d1a24;--snow:#eef3f4;--routed:#f3e6c0;--plank:#5b3d29;--plank2:#744f35;--ember:#ff7a33;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--snow);font:16px/1.5 "National Park",Overpass,"Trebuchet MS",sans-serif}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(52px,10vw,104px);line-height:.92;font-weight:800}h2{font-size:36px;line-height:1.05;font-weight:800}h3{font-size:19px;line-height:1.2}
+button,select{font:inherit;color:inherit}button{min-height:44px;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+.plank{background:linear-gradient(#ffffff14,#0000 12%,#0000 86%,#0004),var(--plank);color:var(--routed);font-weight:700;font-size:18px;padding:10px 20px;border-radius:4px;text-align:left;box-shadow:0 2px 0 #2b1a10}
+.plank:hover{background-color:var(--plank2)}.plank.main{font-size:21px;padding:14px 22px}
+.link{background:none;padding:8px 12px 8px 0;font-weight:600;text-decoration:underline;text-decoration-color:#fff6;text-underline-offset:4px}
+#load{position:fixed;inset:0;display:grid;place-content:center;background:var(--ink);font-size:20px;z-index:9;text-align:center}
+section{position:fixed;inset:0;overflow:auto;padding:calc(24px + var(--sat)) calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal))}
+#menu{display:flex;background:linear-gradient(90deg,#0a1620d9,#0a162099 34%,#0a162000 62%)}
+#menu>div{width:min(450px,100%);margin:auto 0;padding-left:clamp(0px,4vw,56px);display:grid;gap:clamp(8px,2.2vh,18px)}#menu h1{font-size:clamp(48px,min(10vw,13vh),104px)}
+.lede{font-size:18px;max-width:36ch;text-wrap:pretty}.go{display:grid;gap:10px;justify-items:start}.go .plank{width:min(330px,100%)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}legend{padding:0;margin-bottom:2px;font-weight:700}fieldset label{display:flex;align-items:center;gap:8px;min-height:36px}input{accent-color:var(--ember)}input[type=radio]{width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:4px 14px}
+.sheet{background:#0a1620cc}.sheet>div{width:min(640px,100%);margin:auto;display:grid;gap:18px}.sheet{display:grid}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 24px;margin:0}.keys div{display:flex;gap:10px;align-items:baseline}.keys dt{flex:0 0 92px;font-weight:700}.keys dd{margin:0}
+.opts{display:grid;gap:10px}.opts label{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.opts span{width:128px;font-weight:700}.opts input{width:200px;height:32px}.opts select{background:#1c2f3c;border:1px solid #fff5;border-radius:4px;padding:8px 10px;font-size:16px}
+.paper{background:#ece3cd;color:#2a2621;padding:clamp(20px,5vw,38px);border-radius:3px;box-shadow:0 20px 60px #000a}.paper p{font-size:18px;line-height:1.55}#noteLoot{font-weight:700}
+#journal>div{width:min(1120px,100%)}#pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px}#pages article{display:grid;gap:8px;align-content:start}.shot{aspect-ratio:11/13;background:#1b2c38;border-radius:3px;overflow:hidden;max-height:260px;width:100%;max-width:220px}.shot canvas{width:100%;height:100%;display:block}#pages p{font-size:15px}.tip{color:#ffb98c}
+#end{background:linear-gradient(#0a162000,#0a1620e6 70%)}#end>div{align-self:end;margin:auto auto 4vh}#nogpu{color:#ffc79c;font-weight:600}#perf{font-size:14px;overflow-wrap:anywhere}#endText{font-size:19px;max-width:52ch}#endStats{display:flex;flex-wrap:wrap;gap:12px 30px;font-size:15px}#endStats b{display:block;font-size:26px;line-height:1.1}
+/* HUD: the meters are painted trail blazes */
+#hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 0 2px #0a1620,0 1px 5px #0a1620,0 0 14px #0a1620aa}body[data-mode=play] #hud{display:block}
+#hud button{pointer-events:auto}
+#meters{position:absolute;left:calc(20px + var(--sal));bottom:calc(18px + var(--sab));display:flex;gap:14px}
+.m{width:54px;text-align:center;font-size:13px;font-weight:600;line-height:1.2}.m i{display:block;position:relative;width:26px;height:78px;margin:0 auto 5px;background:#0b1822a6;clip-path:polygon(6% 2%,46% 0,97% 3%,94% 34%,100% 60%,95% 98%,52% 100%,3% 97%,7% 62%,0 30%)}
+.m i::after{content:"";position:absolute;inset:auto 0 0;height:var(--v,100%);background:var(--c);transition:height .25s;clip-path:polygon(0 3px,22% 0,48% 4px,74% 1px,100% 4px,100% 100%,0 100%)}
+.m.bad i{animation:pulse 1s infinite}.m.bad{color:#ffb08a}@keyframes pulse{50%{opacity:.5}}
+#pack{position:absolute;right:calc(20px + var(--sar));bottom:calc(18px + var(--sab));display:grid;gap:3px;justify-items:end;font-size:15px;font-weight:600}#pack div{display:flex;gap:8px;align-items:center}#pack b{font-size:19px;min-width:46px;text-align:right}
+#trail{position:absolute;top:calc(12px + var(--sat));left:50%;translate:-50%;width:min(420px,calc(100vw - 130px));text-align:center}#trail svg{display:block;width:100%;height:auto;overflow:visible}#trail .ends{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;line-height:1.25}#to{text-align:right}#clock{font-weight:700;font-size:16px}#clock.bad{color:#ffb08a}
+#toast,#caption{position:absolute;left:50%;translate:-50%;width:max-content;max-width:min(560px,88vw);text-align:center;opacity:0;transition:opacity .4s;text-wrap:balance}.on{opacity:1!important}#toast{top:24%;font-size:20px;font-weight:600;line-height:1.35}#caption{bottom:calc(150px + var(--sab));font-size:16px;font-style:italic;color:#cfe0ea}
+#acts{position:absolute;left:50%;translate:-50%;bottom:calc(34px + var(--sab));display:grid;gap:6px;justify-items:center;width:max-content;max-width:60vw}.act{position:relative;overflow:hidden;background:#0b1822b8;color:var(--snow);border-radius:4px;padding:8px 16px;font-weight:600;min-height:40px}.act i{position:absolute;left:0;bottom:0;height:4px;background:var(--ember)}
+kbd{font:inherit;font-weight:800;color:#ffc79c;margin-right:9px}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fffb}
+#bPause{position:absolute;top:calc(12px + var(--sat));right:calc(14px + var(--sar));background:#0b182299;border-radius:4px;padding:0 14px;font-weight:600}
+#pads,#joy{display:none}
+.touch #pads{position:absolute;right:calc(14px + var(--sar));bottom:calc(128px + var(--sab));display:grid;grid-template-columns:repeat(2,66px);gap:8px}#pads button{height:52px;background:#0b1822a6;border-radius:6px;font-weight:700;font-size:15px}#pads [aria-pressed=true]{background:#c9581fd9}
+.touch #joy{display:block;position:absolute;left:calc(84px + var(--sal));top:calc(100% - 210px - var(--sab));width:104px;height:104px;margin:-52px;border-radius:50%;border:3px solid #fff6;opacity:.5}#nub{position:absolute;inset:28px;border-radius:50%;background:#fff8}
+.touch #dot,.touch kbd,.touch .desk{display:none}.touch #trail{left:calc(14px + var(--sal));translate:none;width:calc(100vw - 120px);max-width:420px}
+@media(max-width:640px){.m{width:46px;font-size:13px}.m i{height:58px;width:22px}#meters{gap:7px;left:calc(12px + var(--sal))}#pack{right:calc(12px + var(--sar));font-size:13px;gap:0}#pack b{font-size:16px;min-width:38px}#acts{bottom:calc(330px + var(--sab));max-width:86vw}#caption{bottom:calc(300px + var(--sab))}#toast{font-size:18px}#menu{background:linear-gradient(#0a162066,#0a1620d9 60%)}#menu>div{margin:auto 0 0}}
+@media(max-height:480px){.m i{height:44px}#pack{font-size:13px;gap:0}#pack b{font-size:15px}.touch #pads{bottom:calc(104px + var(--sab));grid-template-columns:repeat(4,60px)}#menu>div{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="load">Snow is starting to fall…</div>
+<canvas id="view" tabindex="-1" aria-label="First-person view of a snowy mountain trail"></canvas>
+
+<div id="hud">
+  <div id="dot"></div>
+  <div id="trail">
+    <div id="clock"></div>
+    <svg viewBox="0 0 300 46" aria-hidden="true"><polygon id="ridge" fill="#0b1822" fill-opacity=".55"/><clipPath id="cp"><rect id="front" x="0" y="-6" width="0" height="60"/></clipPath><g clip-path="url(#cp)"><rect x="0" y="0" width="300" height="46" fill="#7f9fb8" fill-opacity=".42"/></g><polyline id="line" fill="none" stroke="#fff" stroke-width="2"/><g id="goal"><path d="M-7 0V-7L-1 -12 7 -8V0Z" fill="#c9804e" stroke="#fff" stroke-width="1.2"/></g><g id="you"><rect x="-3" y="-15" width="6" height="14" fill="#fff" stroke="#0b1822"/></g></svg>
+    <div class="ends"><span id="from"></span><span id="to"></span></div>
+  </div>
+  <button id="bPause">Pause</button>
+  <div id="toast" role="status"></div><div id="caption" aria-live="polite"></div>
+  <div id="acts"></div>
+  <div id="meters">
+    <div class="m" id="mCond" role="meter" aria-label="Health" style="--c:#eef3f4"><i></i>Health</div>
+    <div class="m" id="mWarm" role="meter" aria-label="Warmth" style="--c:#ff8a3d"><i></i>Warmth</div>
+    <div class="m" id="mStress" role="meter" aria-label="Stress" style="--c:#c93a34"><i></i>Stress</div>
+    <div class="m" id="mStam" role="meter" aria-label="Breath" style="--c:#86c1dc"><i></i>Breath</div>
+  </div>
+  <div id="pack">
+    <div id="iFire" hidden>Fire burns for <b id="nFire"></b></div><div id="iTorch" hidden>Brand <b id="nTorch"></b></div>
+    <div>Firewood <b id="nWood"></b></div><div>Matches <b id="nMatch"></b></div><div>Cigarettes <b id="nCig"></b></div><div>Headlamp <b id="nBatt"></b></div>
+  </div>
+  <div id="joy"><div id="nub"></div></div>
+  <div id="pads"><button id="bLamp">Lamp</button><button id="bSmoke">Smoke</button><button id="bShout">Shout</button><button id="bRun" aria-pressed="false">Run</button></div>
+</div>
+
+<section id="menu" hidden><div>
+  <h1>Cold Blaze</h1>
+  <p class="lede">A closed stretch of the Appalachian Trail. Five shelters. A snowstorm on your heels, and something keeping pace in the trees.</p>
+  <div class="go"><button class="plank main" id="cont" hidden></button><button class="plank main" id="start">Start walking</button><button class="plank" data-journal>Field notes</button></div>
+  <fieldset><legend>Difficulty</legend><label><input type="radio" name="diff" value="easy" id="d1">Day hiker</label><label><input type="radio" name="diff" value="normal" id="d2">Section hiker</label><label><input type="radio" name="diff" value="hard" id="d3">Thru-hiker</label></fieldset>
+  <p class="desk">Move with W A S D, look with the mouse, use things with E. Headphones help.</p>
+  <p id="nogpu" hidden>Your browser is drawing this without your graphics card, so it will run slowly. Turn on hardware acceleration in the browser’s System settings, then restart it.</p>
+  <div class="row"><button class="link" data-mute>Sound on</button><button class="link" data-full>Full screen</button></div>
+</div></section>
+
+<section id="pause" class="sheet" hidden><div>
+  <h2>Paused</h2>
+  <div class="go"><button class="plank main" id="resume">Keep walking</button></div>
+  <dl class="keys desk"><div><dt>W A S D</dt><dd>Walk</dd></div><div><dt>Shift</dt><dd>Run</dd></div><div><dt>E or click</dt><dd>Use, pick up, add wood</dd></div><div><dt>R</dt><dd>Sit by the fire</dd></div><div><dt>C</dt><dd>Smoke a cigarette</dd></div><div><dt>F</dt><dd>Headlamp</dd></div><div><dt>T</dt><dd>Take or toss a burning brand</dd></div><div><dt>Q</dt><dd>Shout</dd></div><div><dt>J</dt><dd>Field notes</dd></div><div><dt>M</dt><dd>Mute</dd></div></dl>
+  <div class="opts"><label><span>Look speed</span><input type="range" id="sens" min=".3" max="2.5" step=".1"></label><label><span>Picture quality</span><select id="qual"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label></div>
+  <p id="perf"></p>
+  <div class="row"><button class="link" data-journal>Field notes</button><button class="link" data-mute>Sound on</button><button class="link" data-full>Full screen</button><button class="link" data-menu>Quit to title</button></div>
+</div></section>
+
+<section id="note" class="sheet" hidden><div class="paper"><h2 id="noteTitle"></h2><p id="noteText"></p><p id="noteLoot"></p><div><button class="plank main" id="noteClose">Close the box</button></div></div></section>
+<section id="journal" class="sheet" hidden><div><h2>Field notes</h2><div id="pages"></div><div><button class="plank main" id="jClose">Close</button></div></div></section>
+<section id="end" class="sheet" hidden><div><h2 id="endTitle"></h2><p id="endText"></p><div id="endStats"></div><div class="go"><button class="plank main" id="retry"></button><button class="plank" data-menu>Back to title</button></div></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
